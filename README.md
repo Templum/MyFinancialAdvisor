@@ -1,6 +1,10 @@
-# Personal Finance Advisor (Antigravity AI Agent)
+# MyFinancialAdvisor
 
-An elite, fully-automated quantitative financial assistant powered by Google Antigravity. This workspace is designed to act as your personal risk manager, equity researcher, and strategy architect for a private portfolio executed via Trade Republic.
+A quantitative financial assistant designed to help you manage your private portfolio with AI assistance. This workspace acts as your personal risk manager, equity researcher, and strategy architect. It provides high-level capabilities to review your watchlist, identify new investment candidates, and systematically audit your current portfolio.
+
+While this project was designed with Google Antigravity in mind, it should also work well with other similar agentic AI models. The included tools are tailored for specific workflows and services:
+- **Broker Integration:** Portfolio updates are designed around the Trade Republic transaction export format.
+- **Market Data:** Financial data and live quotes are extracted using the EODHD API.
 
 > **Disclaimer:** This tool is for private use only. All trades must be executed manually by the human user at their own risk.
 
@@ -11,7 +15,7 @@ An elite, fully-automated quantitative financial assistant powered by Google Ant
 The system relies on a strict directory structure to maintain context, logs, and state. 
 
 ```text
-Finance-Advisor/
+MyFinancialAdvisor/
 ├── .agents/
 │   └── skills/                     # AI Agent Skill Definitions
 │       ├── analyze-market-sentiment/
@@ -44,60 +48,119 @@ The agent operates through specific workflows triggered by your natural language
 ### 1. The Setup Flow
 If you are starting from scratch, the agent will interview you to build a quantitative strategy.
 
-```mermaid
-graph TD
-    A[User: 'Create a new strategy'] --> B{Skill: define-strategy}
-    B --> C[6-Part Q&A Interview]
-    C --> D[Generate data/strategy.md]
-    D --> E[Log to execution-log.md]
+```text
+[User: 'Create a new strategy'] 
+  │
+  ▼
+{Skill: define-strategy} 
+  │
+  ▼
+[6-Part Q&A Interview] 
+  │
+  ▼
+[Generate data/strategy.md] 
+  │
+  ▼
+[Log to execution-log.md]
 ```
 
 ### 2. The Maintenance Flow
 When you make trades on Trade Republic, you must update the system state.
 
-```mermaid
-graph TD
-    A[Drop Transaktionsexport.csv in inbox/] --> B[User: 'I uploaded my new transactions']
-    B --> C{Skill: update-portfolio}
-    C --> D[Parse & Update data/portfolio.csv]
-    D --> E{Subagent}
-    E --> F[Cross-reference Portfolio vs. Strategy Allocation Caps]
-    F --> G[Alert User if Strategy Drift Occurred]
+```text
+[Drop Transaktionsexport.csv in inbox/] 
+  │
+  ▼
+[User: 'I uploaded my new transactions'] 
+  │
+  ▼
+{Skill: update-portfolio} 
+  │
+  ▼
+[Parse & Update data/portfolio.csv] 
+  │
+  ▼
+{Subagent} 
+  │
+  ▼
+[Cross-reference Portfolio vs. Strategy Allocation Caps] 
+  │
+  ▼
+[Alert User if Strategy Drift Occurred]
 ```
 
 ### 3. The Daily Operations Flow
 Routines to run daily or weekly to monitor your risk and look for opportunities.
 
-```mermaid
-graph TD
-    A[User: 'Check my portfolio'] --> B{Skill: audit-portfolio}
-    B --> C[Fetch Live Quotes via EODHD]
-    C --> D[Compare Live Prices to Strategy Stop-Loss/Profit Targets]
-    D --> E[Generate Actionable Markdown Report]
-    
-    F[User: 'Check my watchlist'] --> G{Skill: monitor-watchlist}
-    G --> C
-    G --> H[Compare Live Prices to Target Entry Prices]
-    H --> I[Generate Buy Alerts Report]
+```text
+[User: 'Check my portfolio']
+  │
+  ▼
+{Skill: audit-portfolio}
+  │
+  ▼
+[Fetch Live Quotes via EODHD]
+  │
+  ▼
+[Compare Live Prices to Strategy Stop-Loss/Profit Targets]
+  │
+  ▼
+[Generate Actionable Markdown Report]
+
+---------------------------------------------------
+
+[User: 'Check my watchlist']
+  │
+  ▼
+{Skill: monitor-watchlist}
+  │
+  ▼
+[Fetch Live Quotes via EODHD]
+  │
+  ▼
+[Compare Live Prices to Target Entry Prices]
+  │
+  ▼
+[Generate Buy Alerts Report]
 ```
 
 ### 4. The Research & Execution Flow
 When you want to expand your portfolio or perform a final sanity check before buying.
 
-```mermaid
-graph TD
-    A[User: 'How is the market today?'] --> B{Skill: analyze-market-sentiment}
-    B --> C[Search Web for Macro News]
-    C --> D[Classify: Bullish/Bearish/High Volatility]
-    
-    E[User: 'Find me new stocks'] --> F{Skill: discover-assets}
-    D -. If High Volatility .-> |Halt| F
-    F --> G[Analyze Portfolio Gaps]
-    G --> H[Suggest Assets & Append to Watchlist]
-    
-    I[User: 'Is AAPL safe to buy today?'] --> J{Skill: stock-sentiment-screener}
-    J --> K[Search Web for Company News]
-    K --> L[Classify Sentiment & Warn of Red Flags]
+```text
+[User: 'How is the market today?']
+  │
+  ▼
+{Skill: analyze-market-sentiment}
+  │
+  ▼
+[Search Web for Macro News]
+  │
+  ▼
+[Classify: Bullish/Bearish/High Volatility]
+  │
+  └─ (If High Volatility, Halt new discoveries) ─┐
+                                                 ▼
+[User: 'Find me new stocks'] ──────────────► {Skill: discover-assets}
+                                                 │
+                                                 ▼
+                                             [Analyze Portfolio Gaps]
+                                                 │
+                                                 ▼
+                                             [Suggest Assets & Append to Watchlist]
+
+---------------------------------------------------
+
+[User: 'Is AAPL safe to buy today?']
+  │
+  ▼
+{Skill: stock-sentiment-screener}
+  │
+  ▼
+[Search Web for Company News]
+  │
+  ▼
+[Classify Sentiment & Warn of Red Flags]
 ```
 
 ---
