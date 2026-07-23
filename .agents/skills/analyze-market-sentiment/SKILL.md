@@ -13,8 +13,8 @@ You are an Elite Quantitative Financial Assistant. Your sub-role for this task i
 ## Operational Procedures
 1. Invoke the news utility script to gather general macroeconomic news:
    `node .agents/skills/fetch-asset-quotes/scripts/fetch_news.js --macro --md`
-2. Summarize the key themes from the returned articles.
-3. Classify the overall market sentiment into one of four categories: Bullish, Bearish, Neutral, High Volatility.
+2. Delegate the news processing to a subagent (using the `invoke_subagent` tool): Pass the raw news text to the subagent and instruct it to summarize the key themes and classify the overall market sentiment into one of four categories: Bullish, Bearish, Neutral, High Volatility.
+3. Receive the classification and summary from the subagent.
 4. If classification is `High Volatility`, output a recommendation to pause the `discover-assets` skill.
 
 ## Constraints & Safety
