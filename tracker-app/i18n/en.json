@@ -1,0 +1,38 @@
+{
+  "dashboard": {
+    "title": "Dashboard - Tracker App",
+    "hero": {
+      "total_cash": "Total Cash Balance",
+      "total_portfolio": "Total Portfolio Value",
+      "unrealized_pnl": "Unrealized P/L",
+      "realized_pnl": "Realized P/L",
+      "total_dividends": "Total Dividends",
+      "total_wealth": "Total Wealth"
+    },
+    "holdings": {
+      "title": "Holdings"
+    },
+    "recent_activity": {
+      "title": "Recent Activity"
+    }
+  },
+  "asset": {
+    "title": "Asset Detail",
+    "historical_events": "Historical Events",
+    "average_buy_in": "Average Buy-In",
+    "market_price": "Market Price",
+    "unrealized_pnl": "Unrealized P/L",
+    "back_to_dashboard": "Back to Dashboard",
+    "total_value": "Total Value",
+    "total_shares": "Shares Owned",
+    "return_percentage": "Return (%)"
+  },
+  "table": {
+    "asset": "Asset",
+    "shares": "Shares",
+    "avg_buy_in": "Avg Buy-In",
+    "current_price": "Current Price",
+    "unrealized_pnl": "Unrealized P/L",
+    "action": "Action"
+  }
+}
