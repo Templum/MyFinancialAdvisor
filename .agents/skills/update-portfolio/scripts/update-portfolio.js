@@ -153,8 +153,13 @@ if (args['dry-run']) {
 }
 
 const insertAsset = db.prepare(`
-    INSERT OR IGNORE INTO assets (symbol, name, asset_class) 
+    INSERT INTO assets (symbol, name, asset_class) 
     VALUES (?, ?, ?)
+    ON CONFLICT(symbol) DO UPDATE SET 
+        name = CASE 
+            WHEN excluded.name NOT LIKE '%. 20__' THEN excluded.name 
+            ELSE name 
+        END
 `);
 
 const insertTransaction = db.prepare(`
@@ -171,8 +176,16 @@ for (let i = 0; i < transactions.length; i++) {
     const tx = transactions[i];
     
     let symbol = (tx.symbol || '').trim();
-    const name = (tx.name || '').trim();
+    let name = (tx.name || '').trim();
     if (!symbol && name) symbol = name;
+    
+    // Extract real bond issuer name from description if available (e.g. "Buy trade US87264ABF12 T-MOBILE USA INC, quantity: ...")
+    if (tx.asset_class === 'BOND' && tx.description) {
+        const match = tx.description.match(/Buy trade [a-zA-Z0-9]+ (.*?), quantity:/i);
+        if (match && match[1]) {
+            name = match[1].trim();
+        }
+    }
     
     if (symbol) {
         insertAsset.run(symbol, name, tx.asset_class || '');
