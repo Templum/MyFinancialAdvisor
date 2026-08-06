@@ -25,11 +25,11 @@ export default function AllocationChart({ holdings }: AllocationChartProps) {
         (a.total_shares * (a.market_price || a.avg_buy_in))
       );
 
-      const top5 = sortedHoldings.slice(0, 5);
-      const others = sortedHoldings.slice(5);
+      const top10 = sortedHoldings.slice(0, 10);
+      const others = sortedHoldings.slice(10);
 
-      const labels = top5.map((h) => h.name || h.symbol);
-      const data = top5.map((h) => h.total_shares * (h.market_price || h.avg_buy_in));
+      const labels = top10.map((h) => h.name || h.symbol);
+      const data = top10.map((h) => h.total_shares * (h.market_price || h.avg_buy_in));
 
       if (others.length > 0) {
         labels.push("Other");
@@ -43,6 +43,11 @@ export default function AllocationChart({ holdings }: AllocationChartProps) {
         "#F97316", // Orange
         "#3B82F6", // Blue
         "#EAB308", // Yellow
+        "#10B981", // Emerald
+        "#EF4444", // Red
+        "#6366F1", // Indigo
+        "#EC4899", // Pink
+        "#14B8A6", // Teal
         "rgba(255, 255, 255, 0.1)", // Other (Neutral glass-like)
       ];
 
@@ -67,6 +72,20 @@ export default function AllocationChart({ holdings }: AllocationChartProps) {
               color: "#F9FAFB",
             },
             legend: { position: "right", display: false }, // Hidden for cleaner look, hover works
+            tooltip: {
+              callbacks: {
+                afterBody: function(tooltipItems) {
+                  const item = tooltipItems[0];
+                  if (item.label === "Other" && others.length > 0) {
+                    return others.map(h => {
+                      const val = h.total_shares * (h.market_price || h.avg_buy_in);
+                      return `${h.name || h.symbol}: €${val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    });
+                  }
+                  return [];
+                }
+              }
+            }
           },
         },
       });
