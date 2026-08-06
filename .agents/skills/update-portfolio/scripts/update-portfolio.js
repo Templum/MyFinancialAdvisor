@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     FOREIGN KEY(symbol) REFERENCES assets(symbol)
 );
 
-DROP TABLE IF EXISTS current_holdings;
+DROP VIEW IF EXISTS current_holdings;
 CREATE VIEW IF NOT EXISTS current_holdings AS
 SELECT 
     symbol,
