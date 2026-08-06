@@ -8,10 +8,11 @@ export interface AssetDevelopmentChartProps {
     invested_capital: number;
     cumulative_dividends: number;
   }[];
+  isBond?: boolean;
 }
 
 export default function AssetDevelopmentChart(
-  { series }: AssetDevelopmentChartProps,
+  { series, isBond }: AssetDevelopmentChartProps,
 ) {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<Chart | null>(null);
@@ -47,7 +48,7 @@ export default function AssetDevelopmentChart(
               yAxisID: "y",
             },
             {
-              label: "Cumulative Dividends (€)",
+              label: isBond ? "Cumulative Interest (€)" : "Cumulative Dividends (€)",
               data: dataDividends,
               borderColor: "#10B981",
               backgroundColor: "rgba(16, 185, 129, 0.2)",

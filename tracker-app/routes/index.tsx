@@ -47,46 +47,51 @@ export default define.page(function Home(ctx) {
       <main>
         <div class="flex justify-between items-center mt-4 mb-8">
           <h1 class="text-3xl font-bold m-0">{t("dashboard.title")}</h1>
-          <div class="text-right">
-            <span class="text-secondary text-sm block">
+        </div>
+
+        <GlassCard class="mt-4 mb-8 text-center py-10 relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="text-secondary text-lg block mb-2 uppercase tracking-widest font-semibold">
               {t("dashboard.hero.total_wealth") || "Total Wealth"}
             </span>
-            <span class="text-3xl font-bold text-primary">
-              €{totalWealth.toFixed(2)}
+            <span class="text-6xl font-bold text-primary tracking-tight" style="text-shadow: 0 0 40px rgba(99, 102, 241, 0.4);">
+              €{totalWealth.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
-        </div>
+          {/* Subtle glowing orb inside the card for premium feel */}
+          <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[var(--accent-purple)] rounded-full mix-blend-screen filter blur-[100px] opacity-20 pointer-events-none"></div>
+        </GlassCard>
 
         <GlassCard class="mt-4">
           <div class="metric-grid">
             <MetricCard
               title={t("dashboard.hero.total_cash")}
-              value={`€${cashBalance.toFixed(2)}`}
+              value={`€${cashBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             />
             <MetricCard
               title={t("dashboard.hero.total_portfolio")}
-              value={`€${totalPortfolioValue.toFixed(2)}`}
+              value={`€${totalPortfolioValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             />
             <MetricCard
               title={t("dashboard.hero.unrealized_pnl")}
-              value={`€${totalUnrealizedPnL.toFixed(2)}`}
+              value={`€${totalUnrealizedPnL.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
               valueClass={totalUnrealizedPnL >= 0
                 ? "text-positive"
                 : "text-negative"}
             />
             <MetricCard
               title={t("dashboard.hero.realized_pnl") || "Realized P/L"}
-              value={`€${realizedPnL.toFixed(2)}`}
+              value={`€${realizedPnL.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
               valueClass={realizedPnL >= 0 ? "text-positive" : "text-negative"}
             />
             <MetricCard
               title={t("dashboard.hero.total_dividends") || "Total Dividends"}
-              value={`€${totalDividends.toFixed(2)}`}
+              value={`€${totalDividends.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
               valueClass="text-positive"
             />
             <MetricCard
               title="Dividend Yield"
-              value={`${dividendYield.toFixed(2)}%`}
+              value={`${dividendYield.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`}
               valueClass="text-neutral"
               tooltip="All-Time Yield on Cost"
             />

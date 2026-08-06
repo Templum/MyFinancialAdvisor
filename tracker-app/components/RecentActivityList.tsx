@@ -16,6 +16,7 @@ export function RecentActivityList(
       )}
       {transactions.map((tx) => {
         const isCorrection = (tx.type === "DIVIDEND" && tx.amount < 0) ||
+          (tx.type === "INTEREST_PAYMENT" && tx.amount < 0) ||
           (tx.type === "BUY" && tx.amount > 0) ||
           (tx.type === "SELL" && tx.amount < 0);
         const displayName = tx.name || tx.symbol || "";
@@ -24,7 +25,7 @@ export function RecentActivityList(
             key={tx.transaction_id}
             class="activity-list-item"
             style={isCorrection
-              ? "border-left: 4px solid #EAB308; padding-left: 0.5rem; background-color: rgba(234, 179, 8, 0.1);"
+              ? "border-left: 4px solid var(--accent-orange); padding-left: 0.5rem; background-color: rgba(249, 115, 22, 0.1);"
               : ""}
           >
             <div>
@@ -34,7 +35,7 @@ export function RecentActivityList(
                   ? (
                     <span
                       class="font-bold"
-                      style="color: #EAB308; margin-right: 0.5rem;"
+                      style="color: var(--accent-orange); margin-right: 0.5rem;"
                     >
                       CORRECTION{" "}
                     </span>
@@ -45,22 +46,16 @@ export function RecentActivityList(
             </div>
             <div>
               <span
-                class={`activity-list-amount tooltip-container ${
-                  tx.amount > 0 ? "text-positive" : "text-negative"
-                }`}
+                class={`activity-list-amount ${
+                  tx.shares ? "tooltip-container" : ""
+                } ${tx.amount > 0 ? "text-positive" : "text-negative"}`}
               >
-                €{tx.amount.toFixed(2)}
+                €{tx.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 {tx.shares
                   ? (
-                    <>
-                      <span
-                        class="text-secondary text-sm font-normal"
-                        style="margin-left: 0.25rem;"
-                      >
-                        ⓘ
-                      </span>
-                      <span class="tooltip-text">{tx.shares} shares</span>
-                    </>
+                    <span class="tooltip-text">
+                      {tx.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })} Quantity
+                    </span>
                   )
                   : null}
               </span>

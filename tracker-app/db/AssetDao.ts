@@ -4,6 +4,7 @@ import { type Asset, isAsset } from "./types.ts";
 export interface IAssetDao {
   getAllAssets(): Asset[];
   getAssetBySymbol(symbol: string): Asset | undefined;
+  updateAssetName(symbol: string, name: string): void;
 }
 
 export class AssetDao implements IAssetDao {
@@ -24,6 +25,14 @@ export class AssetDao implements IAssetDao {
     );
     const result = stmt.get(symbol);
     return isAsset(result) ? result : undefined;
+  }
+
+  updateAssetName(symbol: string, name: string): void {
+    const db = getDb();
+    const stmt = db.prepare(
+      "UPDATE assets SET name = ? WHERE symbol = ?",
+    );
+    stmt.run(name, symbol);
   }
 }
 

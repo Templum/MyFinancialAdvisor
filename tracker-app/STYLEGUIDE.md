@@ -16,9 +16,9 @@ experience.
   JavaScript to the client by default. Only use Islands (`islands/`) for highly
   interactive components (like charts or complex hover states).
 - **Styling Strategy:** Use Vanilla CSS in `static/global.css`. **DO NOT** use
-  TailwindCSS. All styling must rely on the precise CSS variables defined below.
-- **Read-Only Scope:** The Tracker App is strictly a **read-only** presentation
-  layer.
+  the TailwindCSS library/plugin. All styling must rely on the precise CSS variables defined below. 
+  *Note:* A curated set of semantic utility classes (like `.flex`, `.mt-4`) is maintained in `global.css` for layout composition. Do not invent new ones without adding them to the global stylesheet.
+- **Read-Only First:** The Tracker App is primarily a presentation layer, but where mutations (like renaming assets) are needed, they must occur via isolated Islands hitting `/api/` endpoints.
 
 ## 2. Concrete Color Palette (CSS Variables)
 
@@ -164,6 +164,31 @@ and secondary buttons for cancel/go back actions. **CSS Classes:**
 }
 ```
 
+### Inputs & Forms
+
+**When to use:** For text inputs, search fields, or inline editing.
+**CSS Classes:** `.form-input`
+
+```css
+.form-input {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: border-color 0.2s ease, outline 0.2s ease;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+}
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+```
+
 ### Badges
 
 **When to use:** Use for tagging assets (e.g., "Tech", "ETF") or showing status.
@@ -244,6 +269,13 @@ metric). **CSS Classes:** `.tooltip-container`, `.tooltip-text`
   opacity: 1;
 }
 ```
+
+### Charts (Chart.js)
+
+When rendering charts, they must adapt to the dark, glassmorphic theme. 
+- **Grid Lines:** Always set grid line colors to `var(--glass-border)` (e.g., `rgba(255, 255, 255, 0.1)`).
+- **Text:** Set tick and legend text colors to `var(--text-secondary)`.
+- **Data Colors:** Use the `--accent-cyan`, `--accent-purple`, and `--color-positive`/`negative` variables for dataset borders and fills. Avoid default Chart.js colors.
 
 ## 7. Concrete Translations (i18n) Strategy
 

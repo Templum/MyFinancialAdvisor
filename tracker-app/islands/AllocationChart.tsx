@@ -20,17 +20,30 @@ export default function AllocationChart({ holdings }: AllocationChartProps) {
         chartInstance.current.destroy();
       }
 
-      const labels = holdings.map((h) => h.name || h.symbol);
-      const data = holdings.map((h) =>
-        h.total_shares * (h.market_price || h.avg_buy_in)
+      const sortedHoldings = [...holdings].sort((a, b) => 
+        (b.total_shares * (b.market_price || b.avg_buy_in)) - 
+        (a.total_shares * (a.market_price || a.avg_buy_in))
       );
+
+      const top5 = sortedHoldings.slice(0, 5);
+      const others = sortedHoldings.slice(5);
+
+      const labels = top5.map((h) => h.name || h.symbol);
+      const data = top5.map((h) => h.total_shares * (h.market_price || h.avg_buy_in));
+
+      if (others.length > 0) {
+        labels.push("Other");
+        const othersTotal = others.reduce((sum, h) => sum + (h.total_shares * (h.market_price || h.avg_buy_in)), 0);
+        data.push(othersTotal);
+      }
+
       const backgroundColors = [
-        "#06B6D4",
-        "#8B5CF6",
-        "#F97316",
-        "#10B981",
-        "#6366F1",
-        "#EF4444",
+        "#06B6D4", // Cyan
+        "#8B5CF6", // Purple
+        "#F97316", // Orange
+        "#3B82F6", // Blue
+        "#EAB308", // Yellow
+        "rgba(255, 255, 255, 0.1)", // Other (Neutral glass-like)
       ];
 
       chartInstance.current = new Chart(chartRef.current, {

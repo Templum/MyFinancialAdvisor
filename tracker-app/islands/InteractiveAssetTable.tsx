@@ -57,20 +57,29 @@ export default function InteractiveAssetTable(
                     >
                       {h.name || h.symbol}
                     </strong>
-                    <Badge>{h.symbol}</Badge>
+                    <div class="flex gap-2">
+                      <Badge>{h.symbol}</Badge>
+                      {h.asset_class === "BOND" && (
+                        <Badge class="badge-bond">Bond</Badge>
+                      )}
+                    </div>
                   </div>
                 </td>
-                <td style="text-align: right;">{h.total_shares}</td>
-                <td style="text-align: right;">€{h.avg_buy_in.toFixed(2)}</td>
-                <td style="text-align: right;">
-                  {h.market_price ? `€${h.market_price.toFixed(2)}` : "N/A"}
+                <td style="text-align: right; white-space: nowrap;">
+                  {h.total_shares.toLocaleString("en-US", { maximumFractionDigits: 4 })}
+                </td>
+                <td style="text-align: right; white-space: nowrap;">
+                  €{h.avg_buy_in.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td style="text-align: right; white-space: nowrap;">
+                  {h.market_price ? `€${h.market_price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "N/A"}
                 </td>
                 <td
-                  style="text-align: right;"
+                  style="text-align: right; white-space: nowrap;"
                   class={isProfit ? "text-positive" : "text-negative"}
                 >
                   {h.unrealized_pnl != null
-                    ? `€${h.unrealized_pnl.toFixed(2)}`
+                    ? `€${h.unrealized_pnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     : "N/A"}
                 </td>
                 <td style="text-align: right;">

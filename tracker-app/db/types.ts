@@ -65,6 +65,7 @@ export interface Transaction {
 export interface CurrentHolding {
   symbol: string;
   name: string; // Note: Usually joined from assets table
+  asset_class?: AssetClass | null;
   total_shares: number;
   avg_buy_in: number;
   market_price?: number;
@@ -109,6 +110,7 @@ export function isCurrentHolding(obj: any): obj is CurrentHolding {
     obj !== null &&
     typeof obj.symbol === "string" &&
     typeof obj.name === "string" &&
+    (typeof obj.asset_class === "string" || obj.asset_class === null || obj.asset_class === undefined) &&
     typeof obj.total_shares === "number" &&
     typeof obj.avg_buy_in === "number" &&
     (typeof obj.market_price === "number" || obj.market_price === undefined ||

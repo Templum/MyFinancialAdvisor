@@ -14,7 +14,7 @@ export default function ActivityFilter({ transactions }: ActivityFilterProps) {
     if (filter === "ALL") return true;
     if (filter === "BUYS") return tx.type === "BUY";
     if (filter === "SELLS") return tx.type === "SELL";
-    if (filter === "DIVIDENDS") return tx.type === "DIVIDEND";
+    if (filter === "DIVIDENDS") return tx.type === "DIVIDEND" || tx.type === "INTEREST_PAYMENT";
     return true;
   });
 

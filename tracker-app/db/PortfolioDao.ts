@@ -32,6 +32,7 @@ export class PortfolioDao implements IPortfolioDao {
       SELECT 
         c.symbol, 
         a.name, 
+        a.asset_class,
         c.total_shares, 
         c.avg_buy_in,
         m.close_price as market_price,
@@ -52,6 +53,7 @@ export class PortfolioDao implements IPortfolioDao {
       SELECT 
         c.symbol, 
         a.name, 
+        a.asset_class,
         c.total_shares, 
         c.avg_buy_in,
         m.close_price as market_price,
@@ -75,7 +77,7 @@ export class PortfolioDao implements IPortfolioDao {
   getTotalDividends(): number {
     const db = getDb();
     const stmt = db.prepare(
-      "SELECT SUM(amount) as total FROM transactions WHERE type = 'DIVIDEND'",
+      "SELECT SUM(amount) as total FROM transactions WHERE type IN ('DIVIDEND', 'INTEREST_PAYMENT')",
     );
     const result = stmt.get() as { total: number | null } | undefined;
     return result?.total || 0;
@@ -94,7 +96,7 @@ export class PortfolioDao implements IPortfolioDao {
         SUM(t.amount) as amount
       FROM transactions t
       LEFT JOIN assets a ON t.symbol = a.symbol
-      WHERE t.type = 'DIVIDEND' 
+      WHERE t.type IN ('DIVIDEND', 'INTEREST_PAYMENT') 
       GROUP BY month, name
       ORDER BY month ASC, amount DESC
     `);
@@ -138,7 +140,7 @@ export class PortfolioDao implements IPortfolioDao {
         SUM(t.amount) as total 
       FROM transactions t
       LEFT JOIN assets a ON t.symbol = a.symbol
-      WHERE t.type = 'DIVIDEND' 
+      WHERE t.type IN ('DIVIDEND', 'INTEREST_PAYMENT') 
       GROUP BY t.symbol 
       ORDER BY total DESC
     `);
@@ -209,7 +211,7 @@ export class PortfolioDao implements IPortfolioDao {
         monthlyData[tx.month].net_investment += Math.abs(tx.amount);
       } else if (tx.type === "SELL") {
         monthlyData[tx.month].net_investment -= tx.amount;
-      } else if (tx.type === "DIVIDEND") {
+      } else if (tx.type === "DIVIDEND" || tx.type === "INTEREST_PAYMENT") {
         monthlyData[tx.month].dividends += tx.amount;
       }
     }

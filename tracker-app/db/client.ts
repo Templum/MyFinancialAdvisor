@@ -5,16 +5,12 @@ import { dirname, join } from "node:path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Resolving the db path relative to this file
-let DB_PATH = join(__dirname, "../../data/tracker.db");
+// Resolving the db path relative to the current working directory.
+// When running via deno task, Deno.cwd() is the directory containing deno.json.
+let DB_PATH = join(Deno.cwd(), "../data/tracker.db");
 
-// If running in a compiled binary, import.meta.url points to a temporary VFS path.
-// In that case, fallback to Deno.cwd() or an environment variable.
-if (__dirname.includes("deno-compile-")) {
-  DB_PATH = Deno.env.get("DB_PATH") || join(Deno.cwd(), "../data/tracker.db");
-} else {
-  DB_PATH = Deno.env.get("DB_PATH") || DB_PATH;
-}
+// Allow override via environment variable
+DB_PATH = Deno.env.get("DB_PATH") || DB_PATH;
 
 let dbInstance: DatabaseSync | null = null;
 
