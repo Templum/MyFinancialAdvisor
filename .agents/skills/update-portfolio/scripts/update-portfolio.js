@@ -1,8 +1,9 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --experimental-sqlite
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
+const { DatabaseSync } = require('node:sqlite');
 
 const options = {
     inbox: { type: 'string', default: 'inbox' },
@@ -35,10 +36,11 @@ Options:
     process.exit(0);
 }
 
-// Base dir is where the command is run from.
-const inboxDir = path.resolve(args.inbox);
-const portfolioFile = path.resolve(args.portfolio);
-const logFile = path.resolve(args.log);
+const baseDir = process.cwd();
+const inboxDir = path.resolve(baseDir, args.inbox);
+const portfolioFile = path.resolve(baseDir, args.portfolio);
+const logFile = path.resolve(baseDir, args.log);
+const dbFile = path.resolve(baseDir, 'data/tracker.db');
 const csvFile = path.join(inboxDir, 'Transaktionsexport.csv');
 
 if (!fs.existsSync(csvFile)) {
@@ -46,7 +48,53 @@ if (!fs.existsSync(csvFile)) {
     process.exit(1);
 }
 
-// Parse CSV manually
+fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+
+const db = new DatabaseSync(dbFile);
+
+// Initialize Schema - Convert current_holdings from view to table
+db.exec(`
+CREATE TABLE IF NOT EXISTS assets (
+    symbol TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    asset_class TEXT
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+    transaction_id TEXT PRIMARY KEY,
+    datetime TEXT NOT NULL,
+    date TEXT NOT NULL,
+    category TEXT NOT NULL,
+    type TEXT NOT NULL,
+    symbol TEXT,
+    shares REAL,
+    price REAL,
+    amount REAL NOT NULL,
+    fee REAL DEFAULT 0,
+    tax REAL DEFAULT 0,
+    original_amount REAL,
+    original_currency TEXT,
+    fx_rate REAL,
+    FOREIGN KEY(symbol) REFERENCES assets(symbol)
+);
+
+DROP VIEW IF EXISTS current_holdings;
+CREATE VIEW IF NOT EXISTS current_holdings AS
+SELECT 
+    symbol,
+    SUM(shares) as total_shares,
+    SUM(CASE WHEN amount < 0 THEN amount ELSE 0 END) / 
+    NULLIF(SUM(CASE WHEN amount < 0 THEN shares ELSE 0 END), 0) * -1 as avg_buy_in
+FROM transactions 
+WHERE type IN (
+  'BUY', 'SELL', 'FREE_RECEIPT', 'ISIN_CHANGE', 
+  'RIGHTS', 'CAPITAL_REDUCTION', 'CREDIT', 
+  'REDEMPTION', 'EARLY_REDEMPTION'
+)
+GROUP BY symbol
+HAVING total_shares > 0;
+`);
+
 function parseCsv(text) {
     const lines = text.trim().split('\n');
     const records = [];
@@ -99,128 +147,112 @@ function parseCsvLine(text) {
 const fileContent = fs.readFileSync(csvFile, 'utf-8');
 const transactions = parseCsv(fileContent);
 
-const portfolio = {};
-
-for (let i = 0; i < transactions.length; i++) {
-    const tx = transactions[i];
-    const sharesStr = tx.shares;
-    if (!sharesStr) continue;
-    
-    const shares = parseFloat(sharesStr);
-    if (isNaN(shares) || shares === 0) continue;
-    
-    if (tx.category === 'CASH') continue;
-    
-    const price = parseFloat(tx.price || '0');
-    let symbol = (tx.symbol || '').trim();
-    const name = (tx.name || '').trim();
-    
-    if (!symbol) symbol = name;
-    if (!symbol) continue;
-    
-    if (!portfolio[symbol]) {
-        portfolio[symbol] = {
-            name: name,
-            quantity: 0.0,
-            total_invested: 0.0
-        };
-    }
-    
-    const type = tx.type;
-    
-    if (type === 'ISIN_CHANGE') {
-        if (shares < 0) {
-            // Selling old ISIN
-            let costToTransfer = 0;
-            if (portfolio[symbol].quantity > 0) {
-                const avgPrice = portfolio[symbol].total_invested / portfolio[symbol].quantity;
-                costToTransfer = Math.abs(shares) * avgPrice;
-                portfolio[symbol].quantity += shares;
-                portfolio[symbol].total_invested -= costToTransfer;
-            }
-            
-            // Look for the corresponding positive ISIN_CHANGE
-            for (let j = 0; j < transactions.length; j++) {
-                if (i !== j && transactions[j].type === 'ISIN_CHANGE' && transactions[j].datetime === tx.datetime) {
-                    const nextShares = parseFloat(transactions[j].shares || '0');
-                    if (nextShares > 0) {
-                        transactions[j]._transferredCost = costToTransfer;
-                        if (j < i) {
-                            // The positive transaction was processed before this one
-                            let newSymbol = (transactions[j].symbol || '').trim() || (transactions[j].name || '').trim();
-                            if (newSymbol && portfolio[newSymbol]) {
-                                portfolio[newSymbol].total_invested += costToTransfer;
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
-        } else {
-            // Buying new ISIN
-            portfolio[symbol].quantity += shares;
-            portfolio[symbol].total_invested += (tx._transferredCost || 0);
-        }
-    } else if (shares > 0) {
-        portfolio[symbol].quantity += shares;
-        portfolio[symbol].total_invested += shares * price;
-    } else {
-        // Sell
-        if (portfolio[symbol].quantity > 0) {
-            const avgPrice = portfolio[symbol].total_invested / portfolio[symbol].quantity;
-            portfolio[symbol].quantity += shares;
-            portfolio[symbol].total_invested = Math.max(0, portfolio[symbol].quantity * avgPrice);
-        } else {
-            portfolio[symbol].quantity += shares;
-        }
-    }
-}
-
-// Filter out empty positions
-const activePortfolio = Object.entries(portfolio)
-    .filter(([_, data]) => data.quantity > 1e-6)
-    .map(([sym, data]) => {
-        const qty = data.quantity;
-        const avgPrice = qty > 0 ? data.total_invested / qty : 0;
-        
-        let qtyStr = qty.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
-        return {
-            Ticker: sym,
-            Asset_Name: data.name,
-            Quantity: qtyStr,
-            Buy_In_Price: avgPrice.toFixed(2),
-            Currency: 'EUR',
-            Last_Updated: new Date().toISOString().split('T')[0]
-        };
-    });
-
 if (args['dry-run']) {
-    console.log("DRY RUN - No files will be modified.");
-    console.log(`Active positions: ${activePortfolio.length}`);
+    console.log("DRY RUN - No files or database will be modified.");
     process.exit(0);
 }
 
-// Write to portfolio.csv
+const insertAsset = db.prepare(`
+    INSERT INTO assets (symbol, name, asset_class) 
+    VALUES (?, ?, ?)
+    ON CONFLICT(symbol) DO UPDATE SET 
+        name = CASE 
+            WHEN excluded.name NOT LIKE '%. 20__' THEN excluded.name 
+            ELSE name 
+        END
+`);
+
+const insertTransaction = db.prepare(`
+    INSERT OR IGNORE INTO transactions (
+        transaction_id, datetime, date, category, type, symbol, 
+        shares, price, amount, fee, tax, 
+        original_amount, original_currency, fx_rate
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
+
+let insertedCount = 0;
+
+for (let i = 0; i < transactions.length; i++) {
+    const tx = transactions[i];
+    
+    let symbol = (tx.symbol || '').trim();
+    let name = (tx.name || '').trim();
+    if (!symbol && name) symbol = name;
+    
+    // Extract real bond issuer name from description if available (e.g. "Buy trade US87264ABF12 T-MOBILE USA INC, quantity: ...")
+    if (tx.asset_class === 'BOND' && tx.description) {
+        const match = tx.description.match(/Buy trade [a-zA-Z0-9]+ (.*?), quantity:/i);
+        if (match && match[1]) {
+            name = match[1].trim();
+        }
+    }
+    
+    if (symbol) {
+        insertAsset.run(symbol, name, tx.asset_class || '');
+    }
+
+    if (tx.transaction_id) {
+        let dbShares = parseFloat(tx.shares || '0');
+        if (tx.type === 'SELL' && dbShares > 0) {
+            dbShares = -dbShares;
+        }
+
+        const res = insertTransaction.run(
+            tx.transaction_id,
+            tx.datetime || tx.date,
+            tx.date,
+            tx.category || '',
+            tx.type || '',
+            symbol || null,
+            dbShares,
+            parseFloat(tx.price || '0'),
+            parseFloat(tx.amount || '0'),
+            parseFloat(tx.fee || '0'),
+            parseFloat(tx.tax || '0'),
+            tx.original_amount ? parseFloat(tx.original_amount) : null,
+            tx.original_currency || null,
+            tx.fx_rate ? parseFloat(tx.fx_rate) : null
+        );
+        if (res.changes > 0) insertedCount++;
+    }
+
+}
+
+// Fetch calculated holdings from the SQLite View and write to CSV
+const getHoldings = db.prepare(`
+    SELECT c.symbol, c.total_shares, c.avg_buy_in, a.name 
+    FROM current_holdings c
+    LEFT JOIN assets a ON c.symbol = a.symbol
+`);
+const holdings = getHoldings.all();
+
 const headers = ["Ticker", "Asset_Name", "Quantity", "Buy_In_Price", "Currency", "Last_Updated"];
 let csvOutput = headers.join(',') + '\n';
-activePortfolio.forEach(row => {
-    csvOutput += headers.map(h => {
-        let val = row[h] || '';
-        if (val.includes(',') || val.includes('"')) {
-            val = '"' + val.replace(/"/g, '""') + '"';
+const today = new Date().toISOString().split('T')[0];
+
+let activeCount = holdings.length;
+
+for (const row of holdings) {
+    let qtyStr = row.total_shares.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+    let buyInStr = (row.avg_buy_in || 0).toFixed(2);
+    
+    let outRow = [row.symbol, row.name || row.symbol, qtyStr, buyInStr, 'EUR', today];
+    csvOutput += outRow.map(val => {
+        if (typeof val === 'string' && (val.includes(',') || val.includes('"'))) {
+            return '"' + val.replace(/"/g, '""') + '"';
         }
         return val;
     }).join(',') + '\n';
-});
+}
 
 fs.mkdirSync(path.dirname(portfolioFile), { recursive: true });
 fs.writeFileSync(portfolioFile, csvOutput, 'utf-8');
 
 // Append to log
-const logEntry = `\n## [${new Date().toISOString().split('T')[0]}] /update-portfolio
+const logEntry = `\n## [${today}] [Skill: update-portfolio]
 - Successfully parsed Trade Republic transaction CSV from \`inbox/\`.
-- Processed chronological transaction history including ISIN changes.
-- Overwrote \`data/portfolio.csv\` with ${activePortfolio.length} active positions.`;
+- Inserted ${insertedCount} new chronological transaction(s) into SQLite.
+- Calculated running cost basis and overwrote \`data/portfolio.csv\` with ${activeCount} active positions.`;
 
 fs.mkdirSync(path.dirname(logFile), { recursive: true });
 fs.appendFileSync(logFile, logEntry + '\n', 'utf-8');
@@ -228,5 +260,5 @@ fs.appendFileSync(logFile, logEntry + '\n', 'utf-8');
 // Delete CSV
 fs.unlinkSync(csvFile);
 
-console.log(`Successfully updated portfolio with ${activePortfolio.length} active positions.`);
+console.log(`Successfully updated SQLite and portfolio.csv with ${activeCount} active positions. (${insertedCount} new transactions added)`);
 console.log(`Deleted ${csvFile}`);

@@ -168,6 +168,9 @@ When you want to expand your portfolio or perform a final sanity check before bu
 ## 📘 Concrete Usage Guide
 
 ### Getting Started (Day 1)
+**Prerequisites:**
+* **Node.js**: Version `22.5.0` or higher is strictly required. This ensures the system can utilize the native `--experimental-sqlite` module, keeping the agent scripts completely dependency-free.
+
 1. **API Keys**: Ensure your `.env` file at the workspace root contains a valid `EODHD_API_KEY=your_key_here`.
 2. **Initial Import**: Download your `Transaktionsexport.csv` from Trade Republic and place it in the `inbox/` folder.
    * *Prompt*: *"I've uploaded my initial transaction export. Please update my portfolio."*

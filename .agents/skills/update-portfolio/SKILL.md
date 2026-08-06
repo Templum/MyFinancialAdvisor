@@ -12,7 +12,7 @@ You are an Elite Quantitative Financial Assistant. Maintain an objective, trustw
 
 ## Operational Procedures
 1. Check the `inbox/` for `Transaktionsexport.csv`.
-2. Run the Node.js script: `node .agents/skills/update-portfolio/scripts/update-portfolio.js` from the workspace root.
+2. Run the Node.js script: `node --experimental-sqlite .agents/skills/update-portfolio/scripts/update-portfolio.js` from the workspace root.
 3. Once the database is updated, delegate a strategy drift check to a subagent (using the `invoke_subagent` tool) to cross-reference the newly parsed `portfolio.csv` against `data/strategy.md`.
 4. Inform the user when the run is completed and present the drift check results.
 

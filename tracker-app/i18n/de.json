@@ -1,0 +1,38 @@
+{
+  "dashboard": {
+    "title": "Übersicht - Tracker App",
+    "hero": {
+      "total_cash": "Verfügbares Kapital",
+      "total_portfolio": "Gesamtportfoliowert",
+      "unrealized_pnl": "Unrealisierter G/V",
+      "realized_pnl": "Realisierter G/V",
+      "total_dividends": "Gesamt Dividenden",
+      "total_wealth": "Gesamtvermögen"
+    },
+    "holdings": {
+      "title": "Bestände"
+    },
+    "recent_activity": {
+      "title": "Letzte Aktivitäten"
+    }
+  },
+  "asset": {
+    "title": "Asset Details",
+    "historical_events": "Historische Ereignisse",
+    "average_buy_in": "Durchschnittlicher Kaufpreis",
+    "market_price": "Marktpreis",
+    "unrealized_pnl": "Unrealisierter G/V",
+    "back_to_dashboard": "Zurück zur Übersicht",
+    "total_value": "Gesamtwert",
+    "total_shares": "Gehaltene Anteile",
+    "return_percentage": "Rendite (%)"
+  },
+  "table": {
+    "asset": "Asset",
+    "shares": "Anteile",
+    "avg_buy_in": "Ø Kaufpreis",
+    "current_price": "Aktueller Preis",
+    "unrealized_pnl": "Unrealisierter G/V",
+    "action": "Aktion"
+  }
+}
